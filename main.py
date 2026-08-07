@@ -131,7 +131,7 @@ async def download(url: str):
             "noplaylist": True
         }
 
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+with yt_dlp.YoutubeDL(ydl_opts) as ydl:
     ydl.download([url])
 
 files = sorted(
