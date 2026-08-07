@@ -140,16 +140,13 @@ files = sorted(
     reverse=True
 )
 
-        if not files:
-            raise HTTPException(
-                status_code=404,
-                detail="Download failed"
-            )
+if not files:
+    raise HTTPException(status_code=404, detail="Download failed")
 
-        filepath = files[0]
+filepath = files[0]
 
-        return FileResponse(
-            path=filepath,
-            media_type="video/mp4",
-            filename=os.path.basename(filepath)
-        )
+return FileResponse(
+    path=filepath,
+    media_type="video/mp4",
+    filename=os.path.basename(filepath)
+)
