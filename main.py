@@ -121,7 +121,7 @@ async def download(url: str):
         os.makedirs(folder, exist_ok=True)
 
         ydl_opts = {
-    "format": "bestvideo[height<=480]+bestaudio/best[height<=480]/best",
+    "format": "bestvideo[height<=360]+bestaudio/best[height<=360]/best",
     "outtmpl": os.path.join(folder, "%(title)s.%(ext)s"),
     "merge_output_format": "mp4",
     "quiet": True,
