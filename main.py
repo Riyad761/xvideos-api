@@ -112,3 +112,52 @@ async def search(query: str, pages: int = 1):
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/download")
+async def download(url: str):
+    try:
+        video = await client.get_video(url=url)
+
+        try:
+            await video.load(html=True, anything_else=True)
+        except Exception:
+            try:
+                await video.load(html=True)
+            except Exception:
+                pass
+
+        mp4 = None
+
+        fields = [
+            "download_url",
+            "download",
+            "content_url",
+            "video_url",
+            "high_quality",
+            "low_quality"
+        ]
+
+        for field in fields:
+            value = getattr(video, field, None)
+            if value:
+                mp4 = str(value)
+                break
+
+        if not mp4:
+            files = getattr(video, "files", None)
+            if isinstance(files, dict):
+                mp4 = files.get("high") or files.get("low")
+
+        if not mp4:
+            raise HTTPException(
+                status_code=404,
+                detail="MP4 download URL not found"
+            )
+
+        return {
+            "title": str(getattr(video, "title", "")),
+            "download": mp4
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
