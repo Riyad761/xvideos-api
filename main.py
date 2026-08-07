@@ -65,50 +65,7 @@ async def get_video(url: str):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@app.get("/search")
-async def search(query: str, pages: int = 1):
-    try:
-        results = []
-
-        async for item in client.search(query=query, pages=pages):
-            if not item.is_success or item.video is None:
-                continue
-
-            try:
-    v = item.video
-
-    # সব তথ্য লোড করার চেষ্টা
-    try:
-        await v.load(html=True)
-    except Exception:
-        pass
-
-    author = "Unknown"
-    try:
-        if getattr(v, "author", None):
-            author = getattr(v.author, "name", "Unknown")
-    except Exception:
-        pass
-
-    results.append({
-        "title": str(getattr(v, "title", "")),
-        "author": author,
-        "url": str(item.url),
-        "duration": str(getattr(v, "length", "")),
-        "views": str(getattr(v, "views", "")),
-        "thumbnail": str(getattr(v, "thumbnail_url", ""))
-    })
-
-except Exception:
-    continue
-
-        return {
-            "query": query,
-            "results": results
-        }
-
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+detail=str(e))
 
 from fastapi.responses import FileResponse
 from xvideos_api import DownloadConfigHLS
