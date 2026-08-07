@@ -1,14 +1,10 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Optional
-import asyncio
 from xvideos_api import Client
-from xvideos_api import sorting
 
 app = FastAPI(title="XVideos API", version="1.0.0")
 
-# CORS enable করা হচ্ছে যাতে যেকোনো ওয়েবসাইট থেকে ব্যবহার করা যায়
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -19,6 +15,7 @@ app.add_middleware(
 
 client = Client()
 
+
 class VideoInfo(BaseModel):
     title: str
     author: str
@@ -28,36 +25,57 @@ class VideoInfo(BaseModel):
     publish_date: str
     thumbnail_url: str
 
+
 @app.get("/")
 def home():
-    return {"status": "API is running!", "message": "XVideos API by EchterAlsFake"}
+    return {
+        "status": "API is running!",
+        "message": "XVideos API"
+    }
+
 
 @app.get("/video", response_model=VideoInfo)
 async def get_video(url: str):
     try:
         video = await client.get_video(url=url)
-        await video.load(html=True)
-        author_name = video.author.name if video.author else "Unknown"
+
+        try:
+            await video.load(html=True)
+        except Exception:
+            pass
+
+        author = "Unknown"
+        try:
+            if getattr(video, "author", None):
+                author = getattr(video.author, "name", "Unknown")
+        except Exception:
+            pass
+
         return VideoInfo(
-            title=video.title,
-            author=author_name,
-            views=video.views,
-            length=video.length,
-            description=video.description,
-            publish_date=video.publish_date,
-            thumbnail_url=video.thumbnail_url
+            title=str(getattr(video, "title", "")),
+            author=author,
+            views=str(getattr(video, "views", "")),
+            length=str(getattr(video, "length", "")),
+            description=str(getattr(video, "description", "")),
+            publish_date=str(getattr(video, "publish_date", "")),
+            thumbnail_url=str(getattr(video, "thumbnail_url", ""))
         )
+
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
 
 @app.get("/search")
 async def search(query: str, pages: int = 1):
     try:
-        search_gen = client.search(query=query, pages=pages)
         results = []
 
-        async for item in search_gen:
-            if not item.is_success or item.video is None:
+        async for item in client.search(query=query, pages=pages):
+
+            if not item.is_success:
+                continue
+
+            if item.video is None:
                 continue
 
             v = item.video
@@ -66,11 +84,13 @@ async def search(query: str, pages: int = 1):
             print("FIELDS:", dir(v))
 
             results.append({
-                "url": item.url
+                "url": getattr(item, "url", ""),
+                "debug_fields": dir(v)
             })
 
         return {
             "query": query,
+            "count": len(results),
             "results": results
         }
 
