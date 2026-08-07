@@ -134,25 +134,22 @@ async def download(url: str):
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             ydl.download([url])
 
-        files = sorted(
-    [os.path.join(folder, f) for f in os.listdir(folder)],
-    key=os.path.getmtime,
-    reverse=True
-)
-
-if not files:
-    raise HTTPException(status_code=404, detail="Download failed")
-
-filepath = files[0]
-
-        return FileResponse(
-            filepath,
-            media_type="video/mp4",
-            filename=filename
+                files = sorted(
+            [os.path.join(folder, f) for f in os.listdir(folder)],
+            key=os.path.getmtime,
+            reverse=True
         )
 
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=str(e)
+        if not files:
+            raise HTTPException(
+                status_code=404,
+                detail="Download failed"
+            )
+
+        filepath = files[0]
+
+        return FileResponse(
+            path=filepath,
+            media_type="video/mp4",
+            filename=os.path.basename(filepath)
         )
