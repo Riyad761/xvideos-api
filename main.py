@@ -65,11 +65,6 @@ async def get_video(url: str):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-from fastapi.responses import FileResponse
-from xvideos_api import DownloadConfigHLS
-import os
-import uuid
-
 @app.get("/search")
 async def search(query: str, pages: int = 1):
     try:
@@ -114,26 +109,47 @@ async def search(query: str, pages: int = 1):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+from fastapi.responses import FileResponse
+import yt_dlp
+import os
+import uuid
+
 @app.get("/download")
 async def download(url: str):
     try:
-        video = await client.get_video(url=url)
+        folder = "downloads"
+        os.makedirs(folder, exist_ok=True)
 
-        try:
-            await video.load(html=True)
-        except Exception:
-            pass
+        filename = f"{uuid.uuid4()}.mp4"
+        filepath = os.path.join(folder, filename)
 
-        if not getattr(video, "download", None):
-            raise HTTPException(
-                status_code=404,
-                detail="Download URL not found"
-            )
-
-        return {
-            "title": str(video.title),
-            "download": str(video.download)
+        ydl_opts = {
+            "format": "best",
+            "outtmpl": os.path.join(folder, "%(title)s.%(ext)s"),
+            "merge_output_format": "mp4",
+            "quiet": True,
+            "noplaylist": True
         }
+
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            ydl.download([url])
+
+        files = sorted(
+    [os.path.join(folder, f) for f in os.listdir(folder)],
+    key=os.path.getmtime,
+    reverse=True
+)
+
+if not files:
+    raise HTTPException(status_code=404, detail="Download failed")
+
+filepath = files[0]
+
+        return FileResponse(
+            filepath,
+            media_type="video/mp4",
+            filename=filename
+        )
 
     except Exception as e:
         raise HTTPException(
