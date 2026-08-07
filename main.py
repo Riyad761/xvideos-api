@@ -75,35 +75,32 @@ async def search(query: str, pages: int = 1):
                 continue
 
             try:
-                v = item.video
+    v = item.video
 
-                # সব তথ্য লোড করার চেষ্টা
-                try:
-                    await v.load(html=True, anything_else=True)
-                except Exception:
-                    try:
-                        await v.load(html=True)
-                    except Exception:
-                        pass
+    # সব তথ্য লোড করার চেষ্টা
+    try:
+        await v.load(html=True)
+    except Exception:
+        pass
 
-                author = "Unknown"
-                try:
-                    if getattr(v, "author", None):
-                        author = getattr(v.author, "name", "Unknown")
-                except Exception:
-                    pass
+    author = "Unknown"
+    try:
+        if getattr(v, "author", None):
+            author = getattr(v.author, "name", "Unknown")
+    except Exception:
+        pass
 
-                results.append({
-                    "title": str(getattr(v, "title", "")),
-                    "author": author,
-                    "url": str(item.url),
-                    "duration": str(getattr(v, "length", "")),
-                    "views": str(getattr(v, "views", "")),
-                    "thumbnail": str(getattr(v, "thumbnail_url", ""))
-                })
+    results.append({
+        "title": str(getattr(v, "title", "")),
+        "author": author,
+        "url": str(item.url),
+        "duration": str(getattr(v, "length", "")),
+        "views": str(getattr(v, "views", "")),
+        "thumbnail": str(getattr(v, "thumbnail_url", ""))
+    })
 
-            except Exception:
-                continue
+except Exception:
+    continue
 
         return {
             "query": query,
@@ -113,21 +110,50 @@ async def search(query: str, pages: int = 1):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+from fastapi.responses import FileResponse
+from xvideos_api import DownloadConfigHLS
+import os
+import uuid
+
 @app.get("/download")
 async def download(url: str):
     try:
         video = await client.get_video(url=url)
 
         await video.load(html=True)
-        await video.load(anything_else=True)
 
-        return {
-            "title": str(video.title),
-            "download": str(video.download),
-            "cdn_url": str(video.cdn_url),
-            "content_url": str(video.content_url),
-            "preview": str(video.preview_video_url)
-        }
+        folder = "downloads"
+        os.makedirs(folder, exist_ok=True)
+
+        config = DownloadConfigHLS(
+            quality="best",
+            path=folder
+        )
+
+        await video.download(config)
+
+        files = sorted(
+            [os.path.join(folder, f) for f in os.listdir(folder)],
+            key=os.path.getmtime,
+            reverse=True
+        )
+
+        if not files:
+            raise HTTPException(
+                status_code=404,
+                detail="Download failed"
+            )
+
+        file = files[0]
+
+        return FileResponse(
+            path=file,
+            media_type="video/mp4",
+            filename=f"{uuid.uuid4()}.mp4"
+        )
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
