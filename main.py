@@ -36,6 +36,7 @@ def home():
 async def get_video(url: str):
     try:
         video = await client.get_video(url=url)
+        await video.load(html=True)
         author_name = video.author.name if video.author else "Unknown"
         return VideoInfo(
             title=video.title,
