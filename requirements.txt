@@ -2,3 +2,4 @@ fastapi
 uvicorn[standard]
 pydantic
 git+https://github.com/EchterAlsFake/unofficial-api-for-xvideos.git
+yt-dlp
