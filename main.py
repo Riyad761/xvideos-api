@@ -71,26 +71,20 @@ async def search(query: str, pages: int = 1):
         results = []
 
         async for item in client.search(query=query, pages=pages):
-
-            if not item.is_success:
-                continue
-
-            if item.video is None:
-                continue
-
-            v = item.video
-
-            print("VIDEO:", v)
-            print("FIELDS:", dir(v))
-
-            results.append({
-                "url": getattr(item, "url", ""),
-                "debug_fields": dir(v)
-            })
+            try:
+                results.append({
+                    "success": item.is_success,
+                    "url": str(item.url),
+                    "error": str(item.error) if item.error else None,
+                    "video_type": str(type(item.video))
+                })
+            except Exception as err:
+                results.append({
+                    "debug_error": str(err)
+                })
 
         return {
             "query": query,
-            "count": len(results),
             "results": results
         }
 
