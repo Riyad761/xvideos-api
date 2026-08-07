@@ -65,8 +65,6 @@ async def get_video(url: str):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-detail=str(e))
-
 from fastapi.responses import FileResponse
 from xvideos_api import DownloadConfigHLS
 import os
