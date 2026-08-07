@@ -121,12 +121,12 @@ async def download(url: str):
         os.makedirs(folder, exist_ok=True)
 
         ydl_opts = {
-            "format": "best",
-            "outtmpl": os.path.join(folder, "%(title)s.%(ext)s"),
-            "merge_output_format": "mp4",
-            "quiet": True,
-            "noplaylist": True
-        }
+    "format": "bestvideo[height<=480]+bestaudio/best[height<=480]/best",
+    "outtmpl": os.path.join(folder, "%(title)s.%(ext)s"),
+    "merge_output_format": "mp4",
+    "quiet": True,
+    "noplaylist": True
+}
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             ydl.download([url])
