@@ -126,6 +126,9 @@ async def download(url: str):
             except Exception:
                 pass
 
+                print("========== VIDEO ATTRIBUTES ==========")
+        print(dir(video))
+
         mp4 = None
 
         fields = [
