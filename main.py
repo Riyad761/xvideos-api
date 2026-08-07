@@ -118,19 +118,15 @@ async def download(url: str):
     try:
         video = await client.get_video(url=url)
 
-        try:
-            await video.load(html=True, anything_else=True)
-        except Exception:
-            try:
-                await video.load(html=True)
-            except Exception:
-                pass
-
-        print("========== VIDEO ATTRIBUTES ==========")
-        print(dir(video))
+        await video.load(html=True)
+        await video.load(anything_else=True)
 
         return {
-            "attributes": dir(video)
+            "title": str(video.title),
+            "download": str(video.download),
+            "cdn_url": str(video.cdn_url),
+            "content_url": str(video.content_url),
+            "preview": str(video.preview_video_url)
         }
 
     except Exception as e:
