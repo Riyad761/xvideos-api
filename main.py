@@ -129,16 +129,9 @@ async def download(url: str):
                 print("========== VIDEO ATTRIBUTES ==========")
         print(dir(video))
 
-        mp4 = None
-
-        fields = [
-            "download_url",
-            "download",
-            "content_url",
-            "video_url",
-            "high_quality",
-            "low_quality"
-        ]
+                return {
+            "attributes": dir(video)
+        }
 
         for field in fields:
             value = getattr(video, field, None)
