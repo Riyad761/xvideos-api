@@ -132,13 +132,13 @@ async def download(url: str):
         }
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            ydl.download([url])
+    ydl.download([url])
 
-                files = sorted(
-            [os.path.join(folder, f) for f in os.listdir(folder)],
-            key=os.path.getmtime,
-            reverse=True
-        )
+files = sorted(
+    [os.path.join(folder, f) for f in os.listdir(folder)],
+    key=os.path.getmtime,
+    reverse=True
+)
 
         if not files:
             raise HTTPException(
