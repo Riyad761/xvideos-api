@@ -115,45 +115,46 @@ from xvideos_api import DownloadConfigHLS
 import os
 import uuid
 
-@app.get("/download")
-async def download(url: str):
+@app.get("/search")
+async def search(query: str, pages: int = 1):
     try:
-        video = await client.get_video(url=url)
+        results = []
 
-        await video.load(html=True)
+        async for item in client.search(query=query, pages=pages):
+            if not item.is_success or item.video is None:
+                continue
 
-        folder = "downloads"
-        os.makedirs(folder, exist_ok=True)
+            try:
+                v = item.video
 
-        config = DownloadConfigHLS(
-            quality="best",
-            path=folder
-        )
+                try:
+                    await v.load(html=True)
+                except Exception:
+                    pass
 
-        await video.download(config)
+                author = "Unknown"
+                try:
+                    if getattr(v, "author", None):
+                        author = getattr(v.author, "name", "Unknown")
+                except Exception:
+                    pass
 
-        files = sorted(
-            [os.path.join(folder, f) for f in os.listdir(folder)],
-            key=os.path.getmtime,
-            reverse=True
-        )
+                results.append({
+                    "title": str(getattr(v, "title", "")),
+                    "author": author,
+                    "url": str(item.url),
+                    "duration": str(getattr(v, "length", "")),
+                    "views": str(getattr(v, "views", "")),
+                    "thumbnail": str(getattr(v, "thumbnail_url", ""))
+                })
 
-        if not files:
-            raise HTTPException(
-                status_code=404,
-                detail="Download failed"
-            )
+            except Exception:
+                continue
 
-        file = files[0]
-
-        return FileResponse(
-            path=file,
-            media_type="video/mp4",
-            filename=f"{uuid.uuid4()}.mp4"
-        )
+        return {
+            "query": query,
+            "results": results
+        }
 
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=str(e)
-        )
+        raise HTTPException(status_code=500, detail=str(e))
