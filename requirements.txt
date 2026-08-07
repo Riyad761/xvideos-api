@@ -1,0 +1,4 @@
+fastapi
+uvicorn[standard]
+xvideos_api
+pydantic
