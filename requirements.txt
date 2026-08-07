@@ -1,4 +1,4 @@
 fastapi
 uvicorn[standard]
-xvideos_api
 pydantic
+git+https://github.com/EchterAlsFake/unofficial-api-for-xvideos.git
