@@ -54,14 +54,14 @@ async def search(query: str, pages: int = 1):
     try:
         search_gen = client.search(query=query, pages=pages)
         results = []
+
         async for video in search_gen:
-            results.append({
-                "title": video.title,
-                "author": video.author.name if video.author else "Unknown",
-                "url": video.content_url,
-                "views": video.views,
-                "length": video.length
-            })
+            print("VIDEO:", video)
+            print("FIELDS:", dir(video))
+
+            results.append(video.__dict__ if hasattr(video, "__dict__") else str(video))
+
         return {"query": query, "results": results}
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
