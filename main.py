@@ -126,33 +126,11 @@ async def download(url: str):
             except Exception:
                 pass
 
-                print("========== VIDEO ATTRIBUTES ==========")
+        print("========== VIDEO ATTRIBUTES ==========")
         print(dir(video))
 
-                return {
-            "attributes": dir(video)
-        }
-
-        for field in fields:
-            value = getattr(video, field, None)
-            if value:
-                mp4 = str(value)
-                break
-
-        if not mp4:
-            files = getattr(video, "files", None)
-            if isinstance(files, dict):
-                mp4 = files.get("high") or files.get("low")
-
-        if not mp4:
-            raise HTTPException(
-                status_code=404,
-                detail="MP4 download URL not found"
-            )
-
         return {
-            "title": str(getattr(video, "title", "")),
-            "download": mp4
+            "attributes": dir(video)
         }
 
     except Exception as e:
