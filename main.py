@@ -71,17 +71,39 @@ async def search(query: str, pages: int = 1):
         results = []
 
         async for item in client.search(query=query, pages=pages):
+            if not item.is_success or item.video is None:
+                continue
+
             try:
+                v = item.video
+
+                # সব তথ্য লোড করার চেষ্টা
+                try:
+                    await v.load(html=True, anything_else=True)
+                except Exception:
+                    try:
+                        await v.load(html=True)
+                    except Exception:
+                        pass
+
+                author = "Unknown"
+                try:
+                    if getattr(v, "author", None):
+                        author = getattr(v.author, "name", "Unknown")
+                except Exception:
+                    pass
+
                 results.append({
-                    "success": item.is_success,
+                    "title": str(getattr(v, "title", "")),
+                    "author": author,
                     "url": str(item.url),
-                    "error": str(item.error) if item.error else None,
-                    "video_type": str(type(item.video))
+                    "duration": str(getattr(v, "length", "")),
+                    "views": str(getattr(v, "views", "")),
+                    "thumbnail": str(getattr(v, "thumbnail_url", ""))
                 })
-            except Exception as err:
-                results.append({
-                    "debug_error": str(err)
-                })
+
+            except Exception:
+                continue
 
         return {
             "query": query,
