@@ -113,3 +113,30 @@ async def search(query: str, pages: int = 1):
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/download")
+async def download(url: str):
+    try:
+        video = await client.get_video(url=url)
+
+        try:
+            await video.load(html=True)
+        except Exception:
+            pass
+
+        if not getattr(video, "download", None):
+            raise HTTPException(
+                status_code=404,
+                detail="Download URL not found"
+            )
+
+        return {
+            "title": str(video.title),
+            "download": str(video.download)
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
